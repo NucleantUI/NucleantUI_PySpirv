@@ -1,17 +1,17 @@
 //
-//  PyShaderFunction.swift
-//  NucleantUI_PyShader
+//  PySpirvFunction.swift
+//  NucleantUI_PySpirv
 //
 
 import Foundation
 import NucleantUI
-import PyShader
+import PySpirv
 
-/// PyShader source — a string, or a `.py` file — compiled at run time into a
+/// PySpirv source — a string, or a `.py` file — compiled at run time into a
 /// module NucleantUI runs anywhere a `ShaderProtocol` goes.
 ///
 /// ```swift
-/// let glow = PyShaderFunction("""
+/// let glow = PySpirvFunction("""
 ///     class Glow:
 ///         intensity: float
 ///         tint: float4
@@ -26,7 +26,7 @@ import PyShader
 /// ```
 ///
 /// For source that is fixed when the app is built, compile it then instead —
-/// PyShader's build plugin turns a `.py` into a `.spv` resource, which
+/// PySpirv's build plugin turns a `.py` into a `.spv` resource, which
 /// `SpirvFunction` runs with no compiler in the app. This is for source the
 /// app only has at run time: written in it, downloaded, generated.
 ///
@@ -34,7 +34,7 @@ import PyShader
 /// or `def vertex` and `def fragment` — a vertex + fragment pair. Which, the
 /// compiler finds out: the source is compiled for the compute target, and
 /// for the graphics one only if that fails. Its input is a `class` parameter
-/// of the entry point, read whole (see PyShader's class input), packed by
+/// of the entry point, read whole (see PySpirv's class input), packed by
 /// `input`.
 ///
 /// `textures` names the `RenderTexture`s it samples — each a `name: Texture`
@@ -46,27 +46,27 @@ import PyShader
 /// Compiled once per source for the life of the app, so a view rebuilt with
 /// the same source does not compile it again. Source that does not compile
 /// is an empty module, which draws nothing, and the reason is in `error`.
-public struct PyShaderFunction<Input: ShaderInput>: ShaderProtocol {
+public struct PySpirvFunction<Input: ShaderInput>: ShaderProtocol {
     public let spirv: [UInt32]
     public let input: Input
     public let isAnimated: Bool
     /// Why the source did not compile — both targets' reasons — or `nil`.
     public let error: String?
 
-    /// `source`, a whole PyShader module.
+    /// `source`, a whole PySpirv module.
     @MainActor
     public init(_ source: String, textures: [String] = [], input: Input, isAnimated: Bool = true) {
-        self.init(compiled: PyShaderModules.compile(source: source, textures: textures), input: input, isAnimated: isAnimated)
+        self.init(compiled: PySpirvModules.compile(source: source, textures: textures), input: input, isAnimated: isAnimated)
     }
 
     /// The `.py` file at `url`; its imports are found beside it and in the
-    /// nearest uv `.venv`, as `pyshaderc` finds them.
+    /// nearest uv `.venv`, as `pyspirvc` finds them.
     @MainActor
     public init(contentsOf url: URL, textures: [String] = [], input: Input, isAnimated: Bool = true) {
-        self.init(compiled: PyShaderModules.compile(file: url, textures: textures), input: input, isAnimated: isAnimated)
+        self.init(compiled: PySpirvModules.compile(file: url, textures: textures), input: input, isAnimated: isAnimated)
     }
 
-    private init(compiled: PyShaderModules.Compiled, input: Input, isAnimated: Bool) {
+    private init(compiled: PySpirvModules.Compiled, input: Input, isAnimated: Bool) {
         self.spirv = compiled.words
         self.error = compiled.error
         self.input = input
@@ -74,7 +74,7 @@ public struct PyShaderFunction<Input: ShaderInput>: ShaderProtocol {
     }
 }
 
-extension PyShaderFunction where Input == ShaderNoArguments {
+extension PySpirvFunction where Input == ShaderNoArguments {
     /// A module that takes no input.
     @MainActor
     public init(_ source: String, textures: [String] = [], isAnimated: Bool = true) {
@@ -88,7 +88,7 @@ extension PyShaderFunction where Input == ShaderNoArguments {
     }
 }
 
-extension PyShaderFunction {
+extension PySpirvFunction {
     /// A module whose input is the values `arguments` lists, in order — the
     /// fields of its input class.
     @MainActor
@@ -114,8 +114,8 @@ extension PyShaderFunction {
 }
 
 /// The same module reading the same input object, as `SpirvFunction` is.
-extension PyShaderFunction: Equatable {
-    public static func == (lhs: PyShaderFunction, rhs: PyShaderFunction) -> Bool {
+extension PySpirvFunction: Equatable {
+    public static func == (lhs: PySpirvFunction, rhs: PySpirvFunction) -> Bool {
         lhs.input === rhs.input && lhs.isAnimated == rhs.isAnimated && lhs.spirv == rhs.spirv
     }
 }

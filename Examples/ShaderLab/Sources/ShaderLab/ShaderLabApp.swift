@@ -2,11 +2,11 @@
 //  ShaderLabApp.swift
 //  ShaderLab
 //
-//  A PyShader editor: write a shader, press Run, see it. The source is
-//  compiled while the app runs — `PyShaderFunction`, from
-//  NucleantUI_PyShader — which is what a shader the app only has at run
+//  A PySpirv editor: write a shader, press Run, see it. The source is
+//  compiled while the app runs — `PySpirvFunction`, from
+//  NucleantUI_PySpirv — which is what a shader the app only has at run
 //  time needs; one fixed when the app is built is compiled then instead, by
-//  PyShader's build plugin. Errors from the compiler are shown under the
+//  PySpirv's build plugin. Errors from the compiler are shown under the
 //  editor, while the shader that last compiled keeps running.
 //
 //  An effect template runs over a card of ordinary views instead, through
@@ -20,7 +20,7 @@
 //
 
 import NucleantUI
-import NucleantUI_PyShader
+import NucleantUI_PySpirv
 
 enum Theme {
     static let panel = Color.dynamic(light: Color(hex: 0xF4F4F6), dark: Color(hex: 0x1A1B1F))

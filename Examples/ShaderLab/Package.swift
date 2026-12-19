@@ -1,10 +1,10 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.3
 
 import PackageDescription
 import Foundation
 
-// A standalone app on NucleantUI_PyShader, taken from the enclosing
-// checkout. NucleantUI as NucleantUI_PyShader takes it: the sibling
+// A standalone app on NucleantUI_PySpirv, taken from the enclosing
+// checkout. NucleantUI as NucleantUI_PySpirv takes it: the sibling
 // checkout under `NUCLEANT_LOCAL_DEV=1`, its release otherwise.
 let localDev = ["1", "true", "yes"].contains(
     (ProcessInfo.processInfo.environment["NUCLEANT_LOCAL_DEV"] ?? "").lowercased()
@@ -23,7 +23,7 @@ let package = Package(
         .executableTarget(
             name: "ShaderLab",
             dependencies: [
-                .product(name: "NucleantUI_PyShader", package: "NucleantUI_PyShader"),
+                .product(name: "NucleantUI_PySpirv", package: "NucleantUI_PySpirv"),
                 .product(name: "NucleantUI", package: "NucleantUI"),
             ]
         ),
