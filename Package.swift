@@ -15,7 +15,7 @@ func nucleantDependencies() -> [Package.Dependency] {
         return ["NucleantUI", "PySpirv"].map { .package(path: "../\($0)") }
     }
     return [
-        .package(url: "https://github.com/NucleantUI/NucleantUI.git", .upToNextMinor(from: "0.0.3")),
+        .package(url: "https://github.com/NucleantUI/NucleantUI.git", .upToNextMinor(from: "0.3.0")),
         .package(url: "https://github.com/NucleantUI/PySpirv.git", .upToNextMinor(from: "0.0.1")),
     ]
 }

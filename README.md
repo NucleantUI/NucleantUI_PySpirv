@@ -58,7 +58,7 @@ swift build && .build/debug/ShaderLab
 
 ## Dependencies
 
-NucleantUI (from 0.0.3) and PySpirv (from 0.0.1) by release, up to the
+NucleantUI (from 0.3.0) and PySpirv (from 0.0.1) by release, up to the
 next minor; the sibling checkouts (`../NucleantUI`, `../PySpirv`) under
 `NUCLEANT_LOCAL_DEV=1`.
 
