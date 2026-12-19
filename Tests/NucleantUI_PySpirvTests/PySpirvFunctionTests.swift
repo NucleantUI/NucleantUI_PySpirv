@@ -1,14 +1,14 @@
 //
-//  PyShaderFunctionTests.swift
-//  NucleantUI_PyShaderTests
+//  PySpirvFunctionTests.swift
+//  NucleantUI_PySpirvTests
 //
 
 import Foundation
 import Observation
 import Testing
 import NucleantUI
-import PyShader
-@testable import NucleantUI_PyShader
+import PySpirv
+@testable import NucleantUI_PySpirv
 
 @MainActor @Observable
 private final class Glow {
@@ -29,7 +29,7 @@ private func models(_ words: [UInt32]) -> [UInt32] {
 }
 
 @MainActor
-struct PyShaderFunctionCompiling {
+struct PySpirvFunctionCompiling {
 
     static let compute = """
         class Glow:
@@ -54,15 +54,15 @@ struct PyShaderFunctionCompiling {
 
     @Test
     func aMainIsACompute() throws {
-        let function = PyShaderFunction(Self.compute)
+        let function = PySpirvFunction(Self.compute)
         #expect(function.error == nil)
         #expect(models(function.spirv) == [5])
-        #expect(function.spirv == (try PyShader.compile(Self.compute, target: .nucleantUI).spirv))
+        #expect(function.spirv == (try PySpirv.compile(Self.compute, target: .nucleantUI).spirv))
     }
 
     @Test
     func aVertexAndFragmentAreAPair() {
-        let function = PyShaderFunction(Self.graphics)
+        let function = PySpirvFunction(Self.graphics)
         #expect(function.error == nil)
         #expect(models(function.spirv) == [0, 4])
     }
@@ -70,7 +70,7 @@ struct PyShaderFunctionCompiling {
     /// Both targets' reasons, since the source does not say which it meant.
     @Test
     func sourceThatDoesNotCompileSaysWhy() {
-        let function = PyShaderFunction("def main(uv: float2) -> float4:\n    return nope\n")
+        let function = PySpirvFunction("def main(uv: float2) -> float4:\n    return nope\n")
         #expect(function.spirv.isEmpty)
         #expect(function.error?.contains("as a compute shader") == true)
         #expect(function.error?.contains("as a vertex + fragment pair") == true)
@@ -79,28 +79,28 @@ struct PyShaderFunctionCompiling {
     /// The same storage, not a second compile.
     @Test
     func theSameSourceIsCompiledOnce() {
-        let one = PyShaderFunction(Self.compute)
-        let two = PyShaderFunction(Self.compute)
+        let one = PySpirvFunction(Self.compute)
+        let two = PySpirvFunction(Self.compute)
         #expect(one.spirv.withUnsafeBufferPointer { $0.baseAddress } == two.spirv.withUnsafeBufferPointer { $0.baseAddress })
     }
 
     @Test
     func aFileCompilesAndAnEditIsSeen() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pyshaderfunction-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pyspirvfunction-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appendingPathComponent("glow.py")
         try Self.compute.write(to: file, atomically: true, encoding: .utf8)
-        let before = PyShaderFunction(contentsOf: file)
+        let before = PySpirvFunction(contentsOf: file)
         #expect(before.error == nil)
         #expect(models(before.spirv) == [5])
         try Self.graphics.write(to: file, atomically: true, encoding: .utf8)
-        #expect(models(PyShaderFunction(contentsOf: file).spirv) == [0, 4])
+        #expect(models(PySpirvFunction(contentsOf: file).spirv) == [0, 4])
     }
 
     @Test
     func aMissingFileSaysSo() {
-        let function = PyShaderFunction(contentsOf: URL(fileURLWithPath: "/nonexistent/glow.py"))
+        let function = PySpirvFunction(contentsOf: URL(fileURLWithPath: "/nonexistent/glow.py"))
         #expect(function.spirv.isEmpty)
         #expect(function.error?.contains("cannot read") == true)
     }
@@ -109,7 +109,7 @@ struct PyShaderFunctionCompiling {
     @Test
     func argumentsAreTheInputClass() {
         let glow = Glow()
-        let function = PyShaderFunction(Self.compute) { glow.intensity }
+        let function = PySpirvFunction(Self.compute) { glow.intensity }
         var bytes: [UInt8] = []
         function.input.pack(into: &bytes)
         #expect(bytes.count == 4)
@@ -122,22 +122,22 @@ struct PyShaderFunctionCompiling {
     @Test
     func equalIsTheModuleAndTheInputObject() {
         let input = ShaderNoArguments()
-        #expect(PyShaderFunction(Self.compute, input: input) == PyShaderFunction(Self.compute, input: input))
-        #expect(PyShaderFunction(Self.compute, input: input) != PyShaderFunction(Self.graphics, input: input))
-        #expect(PyShaderFunction(Self.compute, input: input) != PyShaderFunction(Self.compute, input: ShaderNoArguments()))
+        #expect(PySpirvFunction(Self.compute, input: input) == PySpirvFunction(Self.compute, input: input))
+        #expect(PySpirvFunction(Self.compute, input: input) != PySpirvFunction(Self.graphics, input: input))
+        #expect(PySpirvFunction(Self.compute, input: input) != PySpirvFunction(Self.compute, input: ShaderNoArguments()))
     }
 
-    /// It is a `ShaderProtocol` type: `Shader<PyShaderFunction<…>>`.
+    /// It is a `ShaderProtocol` type: `Shader<PySpirvFunction<…>>`.
     @Test
     func itIsAShaderView() {
-        let view = Shader(PyShaderFunction(Self.compute))
+        let view = Shader(PySpirvFunction(Self.compute))
         _ = view
     }
 }
 
 /// Named textures and the content image, as NucleantUI binds them.
 @MainActor
-struct PyShaderFunctionImages {
+struct PySpirvFunctionImages {
 
     /// `(binding, set)` of every decorated binding, sorted.
     private func bindings(_ words: [UInt32]) -> [UInt32] {
@@ -156,7 +156,7 @@ struct PyShaderFunctionImages {
 
     @Test
     func texturesAreBoundFromFourInOrder() {
-        let function = PyShaderFunction("""
+        let function = PySpirvFunction("""
             def main(uv: float2, a: Texture, b: Texture) -> float4:
                 return mix(a(uv), b(uv), 0.5)
             """, textures: ["a", "b"])
@@ -167,7 +167,7 @@ struct PyShaderFunctionImages {
     /// Names it does not know are not textures, so the source is refused.
     @Test
     func anUndeclaredTextureIsRefused() {
-        let function = PyShaderFunction("""
+        let function = PySpirvFunction("""
             def main(uv: float2, a: Texture) -> float4:
                 return a(uv)
             """)
@@ -179,11 +179,11 @@ struct PyShaderFunctionImages {
     /// call it has none.
     @Test
     func layerIsTheContentImage() {
-        let effect = PyShaderFunction("""
+        let effect = PySpirvFunction("""
             def main(uv: float2) -> float4:
                 return layer(uv)
             """)
         #expect(bindings(effect.spirv) == [0, 1, 2])
-        #expect(bindings(PyShaderFunction("def main(uv: float2) -> float4:\n    return float4(1.0)\n").spirv) == [0, 1])
+        #expect(bindings(PySpirvFunction("def main(uv: float2) -> float4:\n    return float4(1.0)\n").spirv) == [0, 1])
     }
 }

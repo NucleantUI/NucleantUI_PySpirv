@@ -1,15 +1,15 @@
 //
-//  PyShaderModules.swift
-//  NucleantUI_PyShader
+//  PySpirvModules.swift
+//  NucleantUI_PySpirv
 //
 
 import Foundation
-import PyShader
+import PySpirv
 
-/// Every PyShader module compiled so far, by source: what makes building a
-/// `PyShaderFunction` in a view's body cheap after the first time.
+/// Every PySpirv module compiled so far, by source: what makes building a
+/// `PySpirvFunction` in a view's body cheap after the first time.
 @MainActor
-final class PyShaderModules {
+final class PySpirvModules {
     struct Compiled {
         let words: [UInt32]
         let error: String?
@@ -19,7 +19,7 @@ final class PyShaderModules {
 
     static func compile(source: String, textures: [String]) -> Compiled {
         cached("source\n" + source, textures: textures) { target in
-            try PyShader.compile(source, target: target)
+            try PySpirv.compile(source, target: target)
         }
     }
 
@@ -27,10 +27,10 @@ final class PyShaderModules {
     /// compiled again.
     static func compile(file url: URL, textures: [String]) -> Compiled {
         guard let text = try? String(contentsOf: url, encoding: .utf8) else {
-            return Compiled(words: [], error: "PyShader: cannot read \(url.path)")
+            return Compiled(words: [], error: "PySpirv: cannot read \(url.path)")
         }
         return cached("file \(url.path)\n" + text, textures: textures) { target in
-            try PyShader.compile(contentsOf: url, target: target)
+            try PySpirv.compile(contentsOf: url, target: target)
         }
     }
 
@@ -40,7 +40,7 @@ final class PyShaderModules {
     ///
     /// Both with the content image at binding 2 and `textures` from 4 up, all
     /// top-down, which is how NucleantUI hands a module every image it
-    /// samples. PyShader declares the content image only when the source
+    /// samples. PySpirv declares the content image only when the source
     /// calls `layer(uv)`, so a source that does not is the same module
     /// either way.
     private static func cached(_ key: String, textures names: [String], _ compile: (ShaderTarget) throws -> CompiledShader) -> Compiled {
@@ -65,7 +65,7 @@ final class PyShaderModules {
         }
         if let error = result.error {
             // Once per source: the result is kept, failure included.
-            FileHandle.standardError.write(Data("NucleantUI_PyShader: the source did not compile\n\(error)\n".utf8))
+            FileHandle.standardError.write(Data("NucleantUI_PySpirv: the source did not compile\n\(error)\n".utf8))
         }
         compiled[key] = result
         return result

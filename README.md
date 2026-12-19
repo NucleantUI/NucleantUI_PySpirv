@@ -1,18 +1,18 @@
-# NucleantUI_PyShader
+# NucleantUI_PySpirv
 
-PyShader source compiled at run time into a NucleantUI shader.
+PySpirv source compiled at run time into a NucleantUI shader.
 
 NucleantUI runs SPIR-V and nothing else: `Shader` and `.shader(_:)` are
 generic over a `ShaderProtocol` type — a module and the input it reads. This
-package adds `PyShaderFunction`, a `ShaderProtocol` whose module is compiled
-by [PyShader](https://github.com/NucleantUI/PyShader) from Python source — a
+package adds `PySpirvFunction`, a `ShaderProtocol` whose module is compiled
+by [PySpirv](https://github.com/NucleantUI/PySpirv) from Python source — a
 string, or a `.py` file — while the app runs.
 
 ```swift
 import NucleantUI
-import NucleantUI_PyShader
+import NucleantUI_PySpirv
 
-let glow = PyShaderFunction("""
+let glow = PySpirvFunction("""
     class Glow:
         intensity: float
         tint: float4
@@ -42,13 +42,13 @@ Shader(glow)
 
 This is for source the app only has while it runs — written in it,
 downloaded, generated. A shader fixed when the app is built is better
-compiled then: PyShader's build plugin turns each `.py` a `pyshader.toml`
+compiled then: PySpirv's build plugin turns each `.py` a `pyspirv.toml`
 lists into a `.spv` resource, which NucleantUI's own `SpirvFunction` runs
 with no compiler in the app at all.
 
 ## Example
 
-[`Examples/ShaderLab`](Examples/ShaderLab): a PyShader editor — write a
+[`Examples/ShaderLab`](Examples/ShaderLab): a PySpirv editor — write a
 shader, press Run, see it — with sliders as the input every template takes.
 
 ```sh
@@ -58,10 +58,10 @@ swift build && .build/debug/ShaderLab
 
 ## Dependencies
 
-NucleantUI (from 0.0.3) and PyShader (from 0.0.4) by release, up to the
-next minor; the sibling checkouts (`../NucleantUI`, `../PyShader`) under
+NucleantUI (from 0.0.3) and PySpirv (from 0.0.1) by release, up to the
+next minor; the sibling checkouts (`../NucleantUI`, `../PySpirv`) under
 `NUCLEANT_LOCAL_DEV=1`.
 
 ```swift
-.package(url: "https://github.com/NucleantUI/NucleantUI_PyShader.git", .upToNextMinor(from: "0.0.1"))
+.package(url: "https://github.com/NucleantUI/NucleantUI_PySpirv.git", .upToNextMinor(from: "0.0.1"))
 ```
